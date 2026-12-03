@@ -1,81 +1,89 @@
-name: Render Pak Rahmat
+name: Render Pak Rahmat Short (Remotion)
 
 on:
   workflow_dispatch:
     inputs:
-      title:
-        description: 'Judul file MP4'
+      mode:
+        description: "Mode render"
         required: true
-        default: 'pak-rahmat-menanam-sendok'
-        type: string
+        default: "full_hd"
+        type: choice
+        options:
+          - full_hd
+          - fast_preview_540p
+          - cast_still_only
 
 jobs:
-  stills:
-    name: Gambar cek (8 stills)
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-pil
-      - run: npm ci
-      - name: Render 8 stills
-        run: |
-          mkdir -p out-check
-          for spec in "45:s01_day" "300:s02_tetangga" "390:s03_senyum" "600:s04_anak" "930:s05_hujan" "1200:s06_penjelasan" "1620:s07_garpu" "1750:s08_moral"; do
-            f="${spec%%:*}"; n="${spec##*:}"
-            echo "== frame $f ($n) =="
-            npx remotion still src/index.ts PakRahmatShort "out-check/${n}_f${f}.jpg" --frame=$f --scale=0.5 --gl=swiftshader --timeout=240000
-          done
-          ls -lh out-check/
-      - name: Buat sheet cek
-        run: |
-          python3 -c "
-          from PIL import Image
-          import glob, os
-          files = sorted(glob.glob('out-check/*.jpg'))
-          print(files)
-          imgs = [Image.open(f) for f in files]
-          w, h = imgs[0].size
-          cols, rows = 2, 4
-          sheet = Image.new('RGB', (cols*w, rows*h), 'white')
-          for i, im in enumerate(imgs):
-              sheet.paste(im, ((i%cols)*w, (i//cols)*h))
-          sheet.save('out-check/sheet-cek.jpg', quality=88)
-          print('sheet', sheet.size)
-          "
-          ls -lh out-check/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gambar-cek
-          path: out-check/
-          retention-days: 7
-          if-no-files-found: error
+    timeout-minutes: 90
 
-  full:
-    name: Render video penuh
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: npm
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: npm ci
-      - name: Render MP4
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install system libs for Chrome Headless & FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install npm dependencies
+        run: npm ci || npm install
+
+      - name: Ensure Remotion Chrome Headless Shell
+        run: npx remotion browser ensure
+
+      - name: Bundle Remotion project
+        run: npx remotion bundle src/index.ts --out-dir=build
+
+      - name: Render Cast QA Still (cast_still_only)
+        if: ${{ inputs.mode == 'cast_still_only' }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts PakRahmatShort "out/${{ inputs.title }}.mp4" --gl=swiftshader --concurrency=2 --timeout=240000
-          ls -lh out/
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "out/${{ inputs.title }}.mp4"
-      - uses: actions/upload-artifact@v4
+          npx remotion still build PakRahmatCast out/cast.jpg --gl=swangle --timeout=240000
+          npx remotion still build PakRahmatShort out/s01_day.jpg --frame=45 --scale=0.5 --gl=swangle --timeout=240000
+          npx remotion still build PakRahmatShort out/s05_rain.jpg --frame=930 --scale=0.5 --gl=swangle --timeout=240000
+          npx remotion still build PakRahmatShort out/s07_punchline.jpg --frame=1710 --scale=0.5 --gl=swangle --timeout=240000
+
+      - name: Render Video (Full HD or Fast Preview 540p)
+        if: ${{ inputs.mode != 'cast_still_only' }}
+        run: |
+          mkdir -p out
+          SCALE="1"
+          OUTNAME="pak-rahmat-menanam-sendok-1080p.mp4"
+          if [ "${{ inputs.mode }}" = "fast_preview_540p" ]; then
+            SCALE="0.5"
+            OUTNAME="pak-rahmat-menanam-sendok-540p.mp4"
+          fi
+
+          npx remotion render build PakRahmatShort out/picture.mp4 \
+            --gl=swangle \
+            --scale="$SCALE" \
+            --concurrency=2 \
+            --timeout=240000 \
+            --codec=h264 \
+            --crf=18 \
+            --pixel-format=yuv420p \
+            --muted
+
+          ffmpeg -y -i out/picture.mp4 -i public/audio/narration.wav \
+            -c:v copy -c:a aac -b:a 192k -movflags +faststart \
+            "out/${OUTNAME}"
+
+          # Contact sheet QA (2 fps)
+          ffmpeg -y -i "out/${OUTNAME}" -vf "fps=1,scale=180:-1,tile=8x8:padding=2" -frames:v 1 out/contact_sheet.jpg || true
+          rm -f out/picture.mp4
+
+      - name: Upload Rendered Output (Downloadable Artifact)
+        uses: actions/upload-artifact@v4
         with:
-          name: video-final
-          path: out/*.mp4
-          retention-days: 7
-          if-no-files-found: error
+          name: pak-rahmat-render-${{ inputs.mode }}
+          path: out/
+          retention-days: 14
