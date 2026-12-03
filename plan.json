@@ -1,0 +1,98 @@
+{
+  "fps": 30,
+  "duration_s": 63.857,
+  "shots": [
+    {
+      "id": "S01",
+      "t": 0.0,
+      "mood": "day",
+      "note": "hero low-medium 3/4, Pak Rahmat menanam sendok di tanah halaman",
+      "end": 4.76
+    },
+    {
+      "id": "S02",
+      "t": 4.76,
+      "mood": "day",
+      "note": "medium two-shot, dua tetangga mengintip curiga di balik pagar",
+      "end": 12.2
+    },
+    {
+      "id": "S03",
+      "t": 12.2,
+      "mood": "golden",
+      "note": "close-up 3/4, Pak Rahmat tersenyum misterius memegang sendok",
+      "end": 15.78
+    },
+    {
+      "id": "S04",
+      "t": 15.78,
+      "mood": "day",
+      "note": "medium over-shoulder, seorang anak bertanya sambil menunjuk sendok",
+      "end": 25.96
+    },
+    {
+      "id": "S05",
+      "t": 25.96,
+      "mood": "cold",
+      "note": "wide-to-medium di tengah hujan deras, halaman warga tergenang vs halaman Pak Rahmat kering",
+      "end": 37.42
+    },
+    {
+      "id": "S06",
+      "t": 37.42,
+      "mood": "dusk",
+      "note": "medium group, warga berkumpul takjub mendengar penjelasan Pak Rahmat",
+      "end": 49.88
+    },
+    {
+      "id": "S07",
+      "t": 49.88,
+      "mood": "day",
+      "note": "medium-to-follow, warga tertawa lalu satu tetangga pulang bawa sekop & garpu",
+      "end": 58.97
+    },
+    {
+      "id": "S08",
+      "t": 58.97,
+      "mood": "golden",
+      "note": "warm golden crane-out hero shot, halaman Pak Rahmat asri dengan pesan moral",
+      "end": 63.857
+    }
+  ],
+  "accent_words": [
+    "berbeda",
+    "curiga",
+    "garpu",
+    "hujan",
+    "manfaatnya",
+    "menggemburkan",
+    "meresap",
+    "misterius",
+    "pohon",
+    "sekop",
+    "sendok",
+    "tertawa"
+  ],
+  "tags": [
+    {
+      "text": "RT 04",
+      "t": 0.1,
+      "note": "papan nomor rumah di pagar Pak Rahmat"
+    },
+    {
+      "text": "MUSIM HUJAN",
+      "t": 27.28,
+      "note": "papan pengumuman pos ronda"
+    },
+    {
+      "text": "RESAPAN",
+      "t": 43.87,
+      "note": "tanda kayu kecil di kebun Pak Rahmat"
+    },
+    {
+      "text": "KEBUN MAKAN",
+      "t": 56.678,
+      "note": "papan kayu impian tetangga"
+    }
+  ]
+}
