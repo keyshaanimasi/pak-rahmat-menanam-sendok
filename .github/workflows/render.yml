@@ -28,7 +28,7 @@ jobs:
           for spec in "45:s01_day" "300:s02_tetangga" "390:s03_senyum" "600:s04_anak" "930:s05_hujan" "1200:s06_penjelasan" "1620:s07_garpu" "1750:s08_moral"; do
             f="${spec%%:*}"; n="${spec##*:}"
             echo "== frame $f ($n) =="
-            npx remotion still src/index.ts PakRahmatShort "out-check/${n}_f${f}.jpg" --frame=$f --scale=0.5 --gl=angle --timeout=240000
+            npx remotion still src/index.ts PakRahmatShort "out-check/${n}_f${f}.jpg" --frame=$f --scale=0.5 --gl=swiftshader --timeout=240000
           done
           ls -lh out-check/
       - name: Buat sheet cek
@@ -70,7 +70,7 @@ jobs:
       - name: Render MP4
         run: |
           mkdir -p out
-          npx remotion render src/index.ts PakRahmatShort "out/${{ inputs.title }}.mp4" --gl=angle --concurrency=2 --timeout=240000
+          npx remotion render src/index.ts PakRahmatShort "out/${{ inputs.title }}.mp4" --gl=swiftshader --concurrency=2 --timeout=240000
           ls -lh out/
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "out/${{ inputs.title }}.mp4"
       - uses: actions/upload-artifact@v4
